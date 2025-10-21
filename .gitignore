@@ -1,3 +1,25 @@
+# Compiler outputs
+cache/
+out/
+artifacts/
+
+# Node (if needed)
 node_modules/
-cache
-out
+package-lock.json
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+
+# Testing
+coverage/
+lcov.info
