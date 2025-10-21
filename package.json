@@ -1,7 +1,25 @@
 {
   "dependencies": {
     "@hyperlane-xyz/registry": "^23.4.0",
-    "@hyperlane-xyz/sdk": "^19.1.1",
-    "ethers": "^6.15.0"
-  }
+    "@hyperlane-xyz/sdk": "^19.2.0",
+    "ethers": "^5.7.2"
+  },
+  "name": "celo-base-interop",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib",
+    "test": "test"
+  },
+  "devDependencies": {
+    "mocha": "^10.8.2"
+  },
+  "scripts": {
+    "test": "mocha"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
 }
