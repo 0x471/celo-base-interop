@@ -11,7 +11,7 @@ import {TypeCasts} from "@hyperlane-xyz/core/contracts/libs/TypeCasts.sol";
 
 /**
  * @title CeloToBaseTest
- * @notice Tests for Celo -> Base cross-chain messaging
+ * @notice Tests for Celo -> Base cross-chain messaging (Mainnet)
  */
 contract CeloToBaseTest is Test {
     using TypeCasts for address;
@@ -26,8 +26,8 @@ contract CeloToBaseTest is Test {
     address public alice = makeAddr("alice");
     address public bob = makeAddr("bob");
 
-    uint32 constant CELO_SEPOLIA_DOMAIN = 11142220;
-    uint32 constant BASE_SEPOLIA_DOMAIN = 84532;
+    uint32 constant CELO_DOMAIN = 42220;
+    uint32 constant BASE_DOMAIN = 8453;
 
     event MessageDispatched(
         bytes32 indexed messageId,
@@ -44,8 +44,8 @@ contract CeloToBaseTest is Test {
 
     function setUp() public {
         // Deploy mock mailboxes
-        mockCeloMailbox = address(new MockMailbox(CELO_SEPOLIA_DOMAIN));
-        mockBaseMailbox = address(new MockMailbox(BASE_SEPOLIA_DOMAIN));
+        mockCeloMailbox = address(new MockMailbox(CELO_DOMAIN));
+        mockBaseMailbox = address(new MockMailbox(BASE_DOMAIN));
 
         // Deploy contracts
         celoSender = new CeloSender(mockCeloMailbox);
@@ -61,8 +61,8 @@ contract CeloToBaseTest is Test {
 
     function test_CeloSender_Deployment() public {
         assertEq(address(celoSender.MAILBOX()), mockCeloMailbox);
-        assertEq(celoSender.BASE_SEPOLIA_DOMAIN(), BASE_SEPOLIA_DOMAIN);
-        assertEq(celoSender.localDomain(), CELO_SEPOLIA_DOMAIN);
+        assertEq(celoSender.BASE_DOMAIN(), BASE_DOMAIN);
+        assertEq(celoSender.localDomain(), CELO_DOMAIN);
     }
 
     function test_CeloSender_SendToBase() public {
@@ -111,8 +111,8 @@ contract CeloToBaseTest is Test {
 
     function test_BaseReceiver_Deployment() public {
         assertEq(address(baseReceiver.MAILBOX()), mockBaseMailbox);
-        assertEq(baseReceiver.CELO_SEPOLIA_DOMAIN(), CELO_SEPOLIA_DOMAIN);
-        assertEq(baseReceiver.localDomain(), BASE_SEPOLIA_DOMAIN);
+        assertEq(baseReceiver.CELO_DOMAIN(), CELO_DOMAIN);
+        assertEq(baseReceiver.localDomain(), BASE_DOMAIN);
         assertEq(baseReceiver.messageCount(), 0);
         assertFalse(baseReceiver.enforceTrustedSenders());
     }
@@ -123,7 +123,7 @@ contract CeloToBaseTest is Test {
 
         // Simulate mailbox calling handle
         vm.prank(mockBaseMailbox);
-        baseReceiver.handle(CELO_SEPOLIA_DOMAIN, sender, message);
+        baseReceiver.handle(CELO_DOMAIN, sender, message);
 
         assertEq(baseReceiver.messageCount(), 1);
     }
@@ -133,7 +133,7 @@ contract CeloToBaseTest is Test {
         bytes32 sender = address(celoSender).addressToBytes32();
 
         vm.expectRevert(BaseReceiver.NotMailbox.selector);
-        baseReceiver.handle(CELO_SEPOLIA_DOMAIN, sender, message);
+        baseReceiver.handle(CELO_DOMAIN, sender, message);
     }
 
     function test_BaseReceiver_RevertInvalidOrigin() public {
@@ -146,7 +146,7 @@ contract CeloToBaseTest is Test {
             abi.encodeWithSelector(
                 BaseReceiver.InvalidOrigin.selector,
                 wrongOrigin,
-                CELO_SEPOLIA_DOMAIN
+                CELO_DOMAIN
             )
         );
         baseReceiver.handle(wrongOrigin, sender, message);
@@ -164,13 +164,13 @@ contract CeloToBaseTest is Test {
         // Message from trusted sender should work
         bytes memory message = "Trusted message";
         vm.prank(mockBaseMailbox);
-        baseReceiver.handle(CELO_SEPOLIA_DOMAIN, alice.addressToBytes32(), message);
+        baseReceiver.handle(CELO_DOMAIN, alice.addressToBytes32(), message);
         assertEq(baseReceiver.messageCount(), 1);
 
         // Message from untrusted sender should fail
         vm.prank(mockBaseMailbox);
         vm.expectRevert(abi.encodeWithSelector(BaseReceiver.UntrustedSender.selector, bob.addressToBytes32()));
-        baseReceiver.handle(CELO_SEPOLIA_DOMAIN, bob.addressToBytes32(), message);
+        baseReceiver.handle(CELO_DOMAIN, bob.addressToBytes32(), message);
     }
 
     function test_BaseReceiver_RemoveTrustedSender() public {
@@ -186,12 +186,12 @@ contract CeloToBaseTest is Test {
         bytes32 sender = address(celoSender).addressToBytes32();
 
         vm.prank(mockBaseMailbox);
-        baseReceiver.handle(CELO_SEPOLIA_DOMAIN, sender, message);
+        baseReceiver.handle(CELO_DOMAIN, sender, message);
 
-        bytes32 messageId = keccak256(abi.encodePacked(CELO_SEPOLIA_DOMAIN, sender, uint256(0), message));
+        bytes32 messageId = keccak256(abi.encodePacked(CELO_DOMAIN, sender, uint256(0), message));
 
         BaseReceiver.ReceivedMessage memory received = baseReceiver.getMessage(messageId);
-        assertEq(received.origin, CELO_SEPOLIA_DOMAIN);
+        assertEq(received.origin, CELO_DOMAIN);
         assertEq(received.sender, sender);
         assertEq(received.message, message);
         assertTrue(received.exists);
@@ -203,9 +203,9 @@ contract CeloToBaseTest is Test {
         bytes32 sender = address(celoSender).addressToBytes32();
 
         vm.prank(mockBaseMailbox);
-        baseReceiver.handle(CELO_SEPOLIA_DOMAIN, sender, message);
+        baseReceiver.handle(CELO_DOMAIN, sender, message);
 
-        bytes32 messageId = keccak256(abi.encodePacked(CELO_SEPOLIA_DOMAIN, sender, uint256(0), message));
+        bytes32 messageId = keccak256(abi.encodePacked(CELO_DOMAIN, sender, uint256(0), message));
 
         string memory decoded = baseReceiver.getMessageAsString(messageId);
         assertEq(decoded, originalMessage);
@@ -215,9 +215,9 @@ contract CeloToBaseTest is Test {
         bytes memory message = "test";
 
         vm.prank(mockBaseMailbox);
-        baseReceiver.handle(CELO_SEPOLIA_DOMAIN, alice.addressToBytes32(), message);
+        baseReceiver.handle(CELO_DOMAIN, alice.addressToBytes32(), message);
 
-        bytes32 messageId = keccak256(abi.encodePacked(CELO_SEPOLIA_DOMAIN, alice.addressToBytes32(), uint256(0), message));
+        bytes32 messageId = keccak256(abi.encodePacked(CELO_DOMAIN, alice.addressToBytes32(), uint256(0), message));
 
         address senderAddr = baseReceiver.getSenderAddress(messageId);
         assertEq(senderAddr, alice);
@@ -235,13 +235,13 @@ contract CeloToBaseTest is Test {
         // Step 2: Simulate Hyperlane delivery to Base
         bytes32 sender = address(celoSender).addressToBytes32();
         vm.prank(mockBaseMailbox);
-        baseReceiver.handle(CELO_SEPOLIA_DOMAIN, sender, message);
+        baseReceiver.handle(CELO_DOMAIN, sender, message);
 
         // Step 3: Verify message received
         assertEq(baseReceiver.messageCount(), 1);
 
         bytes32 receivedMsgId = keccak256(
-            abi.encodePacked(CELO_SEPOLIA_DOMAIN, sender, uint256(0), message)
+            abi.encodePacked(CELO_DOMAIN, sender, uint256(0), message)
         );
 
         BaseReceiver.ReceivedMessage memory received = baseReceiver.getMessage(receivedMsgId);
@@ -261,7 +261,7 @@ contract CeloToBaseTest is Test {
             // Deliver to Base
             vm.prank(mockBaseMailbox);
             baseReceiver.handle(
-                CELO_SEPOLIA_DOMAIN,
+                CELO_DOMAIN,
                 address(celoSender).addressToBytes32(),
                 message
             );

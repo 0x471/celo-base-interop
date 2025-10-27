@@ -7,7 +7,7 @@ import {CeloSender} from "../src/CeloSender.sol";
 
 /**
  * @title SendTestMessage
- * @notice Send a test message from Celo Sepolia to Base Sepolia
+ * @notice Send a test message from Celo to Base
  */
 contract SendTestMessage is Script {
     function run() external {
@@ -21,12 +21,12 @@ contract SendTestMessage is Script {
 
         CeloSender sender = CeloSender(payable(celoSenderAddress));
 
-        string memory message = "Hello Base from Celo! This is a cross-chain message via Hyperlane!";
+        string memory message = "Hello Base from Celo! This is a mainnet cross-chain message via Hyperlane!";
 
         vm.startBroadcast(deployerPrivateKey);
 
-        // Send with 0.1 CELO to cover Hyperlane fees
-        bytes32 messageId = sender.sendStringToBase{value: 0.1 ether}(
+        // Send with 1 CELO to cover Hyperlane mainnet fees (much higher than testnet!)
+        bytes32 messageId = sender.sendStringToBase{value: 1 ether}(
             baseReceiverAddress,
             message
         );
